@@ -70,21 +70,42 @@ for i = 1:height(datT)
     % save([root.name '_spkMat_sub_pyrs'],'subSpkMat')
 
     % === Plot burst metrics and layer units ===
-    useCCs = root.good(rootFrst.ca1CCs | rootFrst.subCCs);
-    useUnits = rootFrst.ca1CCs | rootFrst.subCCs;
-    roiUnits = zeros(size(root.good));
-    roiUnits(rootFrst.ca1CCs) = 1;
-    roiUnits(rootFrst.subCCs) = 2;
-    
-    layerUnitF = plot_layerUnits(root,useCCs); legend('off')
+    % useCCs = root.good(rootFrst.ca1CCs | rootFrst.subCCs);
+    % useUnits = rootFrst.ca1CCs | rootFrst.subCCs;
+    % roiUnits = zeros(size(root.good));
+    % roiUnits(rootFrst.ca1CCs) = 1;
+    % roiUnits(rootFrst.subCCs) = 2;
+    % 
+    % layerUnitF = plot_layerUnits(root,useCCs); legend('off')
+    % 
+    % bstFig = plot_burstMetrics(root,sess,useUnits,roiUnits);
+    % if i == 1; legend('CA1','Sub'); end
+    % 
+    % fsave(layerUnitF,[root.name '_useUnitsXlayer'],1,1);
+    % fsave(bstFig,[root.name '_burstMetrics'],1,1);
+    % close all
 
-    bstFig = plot_burstMetrics(root,sess,useUnits,roiUnits);
-    if i == 1; legend('CA1','Sub'); end
+    % === Plot SPWR rasters
+    mkdir('spwr_rasters')
+    cd('spwr_rasters')
+    useCCs = root.good(rootFrst.subCCs);
+    for j = 1:length(useCCs)
+        cc = useCCs(j);
+        tblind = find(root.info.cluster_id == cc);
 
-    fsave(layerUnitF,[root.name '_useUnitsXlayer'],1,1);
-    fsave(bstFig,[root.name '_burstMetrics'],1,1);
-    close all
+        ripref = root.ripRef; % Index of ripStruc to use as reference ripples
+        postShiftInd = find(sess.ts(root.ripStruc(ripref).ripples(:,3)) > sess.ts(sess.lapstt(sessFrst.nlaps+1)),1);
 
+        [~,~,~,ripFig] = plot_frXripple(root,cc,sess,ripref);
+        ylim([0 size(root.ripStruc(ripref).ripples,1)])
+        set(gcf,'units','normalized','position',[0.4 0.35 0.17 0.32])
+        fixRatio(ripFig);
+        plot([-125 125],[postShiftInd postShiftInd],'r--')
+
+        ccStr = ['unit' num2str(cc) '_shank' num2str(root.info.shankID(tblind)) '_depth' num2str(root.info.depth(tblind)) '_spwr'];
+        fsave(ripFig,ccStr,1,1)
+        close(ripFig)
+    end
 end
 
 % === Test get_trialSuccessVshuffle ===

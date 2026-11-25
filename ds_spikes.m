@@ -25,7 +25,7 @@ rootind = 1:length(root.cl);
 for i = 1:length(root.good)
     tmpInds = root.cl == root.good(i);
     nSpkOrig(i) = sum(tmpInds);
-    rmNum = round(nSpkOrig(i)*(1-dsProp));
+    rmNum = round(nSpkOrig(i)*(dsProp));
     rmInds = datasample(rootind(tmpInds),rmNum,'Replace',false);
     rmArray(rmInds) = true;
 end
@@ -34,5 +34,5 @@ root2.cl(rmArray) = [];
 root2.ts(rmArray) = [];
 root2.tsb(rmArray) = [];
 
-propDiff = sum(rmArray) / sum(nSpkOrig) - (1-dsProp);  % Gut check
+propDiff = sum(rmArray) / sum(nSpkOrig) - (dsProp);  % Gut check
 end

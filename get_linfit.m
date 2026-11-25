@@ -20,11 +20,15 @@ ypreds = predict(mdl, xdat');
 [r,p] = corrcoef(ydat,ypreds);
 r = r(2,1);
 p = p(2,1);
-b = mdl.Coefficients{2,1}; 
+b = mdl.Coefficients{2,1};
+t = mdl.Coefficients.tStat(2,1);
+d = mdl.DFE;
 
 mdlparams.r = r;
 mdlparams.p = p;
+mdlparams.t = t;
 mdlparams.b = b;
+mdlparams.dof = d;
 mdlparams.yint = predict(mdl,0);
 mdlparams.ypred = ypreds;
 end

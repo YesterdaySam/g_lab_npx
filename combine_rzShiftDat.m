@@ -149,7 +149,7 @@ for i = ct:height(datT)
     end
     bsDat = [bsDat; frstHalf.burstIndex',frstHalf.burstISI',frstHalf.burstLen', ...
         lastHalf.burstIndex',lastHalf.burstISI',lastHalf.burstLen'];
-    bstFig = plot_burstMetrics(root,sess,useUnits,roiUnits);
+    % bstFig = plot_burstMetrics(root,sess,useUnits,roiUnits);
 
     % % === Concatenate Velocity-FR data ===
     velStats = [];

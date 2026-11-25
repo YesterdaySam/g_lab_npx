@@ -4,11 +4,12 @@
 % ========================================================================%
 % ========================================================================%
 % ========================================================================%
+throwError
 
-datT = import_xldat("C:\Users\cornu\Documents\Data\Kelton\clean_final_cohort","dat_include_clean_RZShift.xlsx");
-groupSDir = 'C:\Users\cornu\Documents\Data\Kelton\finalcohort_50lap';
+datT = import_xldat("D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\clean_final_cohort","dat_include_clean_RZShift.xlsx");
+groupSDir = 'D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\finalcohort_50lap';
 % groupSDir = 'D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\finalcohort_100826';
-hndT = import_xldat("C:\Users\cornu\Documents\Data\Kelton\clean_final_cohort","data_curation.xlsx");
+hndT = import_xldat("D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\clean_final_cohort","data_curation.xlsx");
 % datT = import_xldat("D:\Data\Kelton\analyses\group_analyses","dat_include.xlsx");
 cd(groupSDir)
 
@@ -18,7 +19,6 @@ mInclude = {'KW101','KW097','KW099','KW077','KW073','ZM032','ZM006','ZM035',...
 %     'KW100','KW082','ZM012','ZM020','ZM029','KW091','KW087','KW080'}; 
 
 sessType = 2;
-% useInds = datT.include == 1;
 for i = 1:height(datT)
     useInds(i) = logical(sum(strcmp(datT.mouse(i),mInclude))) & logical(sum(ismember(sessType,datT.sess_type(i)))); 
 end
@@ -46,10 +46,10 @@ rgncols = [0.9961 0.7305 0.4336; 0.3672 0.2969 0.3711]; % Sub gold vs CA1 dull p
 clear ps stats
 
 %% Combine Sub RZ Shift Behavior data
-combine_bhvrDat(datT,bvName,groupSDir,2);
+% combine_bhvrDat(datT,bvName,groupSDir,2);
 
 %% Combine ephys data
-combine_rzShiftDat(datT,fname,groupSDir,2,hndT,1); % sessType = 2
+% combine_rzShiftDat(datT,fname,groupSDir,2,hndT,1); % sessType = 2
 
 %% Load saved behavior data
 cd(groupSDir)
@@ -108,6 +108,8 @@ siEithID = siFrstID | siLastID;
 swrFrstID = useCC & rpDat(:,2) > 1;
 swrLastID = useCC & rpDat(:,4) > 1;
 swrBothID = swrFrstID & swrLastID;
+swrFOnlID = swrFrstID & ~ swrLastID;
+swrNOnlID = swrLastID & ~ swrFrstID;
 bstFrstID = useCC & bsDat(:,1) > 0;
 bstLastID = useCC & bsDat(:,4) > 0;
 bstBothID = bstFrstID & bstLastID;
@@ -223,36 +225,36 @@ end
 
 ldiVarNames = {'ldi','epoch','grp','mouse'};
 [ldi_lme_table] = get_lmetable([uPsv(:,1); uPsv(:,2)],bvgrp,mID,ldiVarNames);
-ldi_lme = fitlme(ldi_lme_table,'ldi ~ epoch * grp + (1|mouse)');
+ldi_lme = fitlme(ldi_lme_table,'ldi ~ epoch * grp + (1|mouse)', DummyVarCoding='effects');
 ldi_lmeF = plot_2wayLME(uPsv(:,1)',uPsv(:,2)',bvgrp,lnlcols); ylim([-1 1])
 xticklabels({'F','N','F','N'}); ylabel('LDI')
 
-rwdVarNames = {'rwd','epoch','grp','mouse'};
-[rwd_lme_table] = get_lmetable([uLapRwd(:,1); uLapRwd(:,2)],bvgrp,mID,rwdVarNames);
-rwd_lme = fitlme(rwd_lme_table,'rwd ~ epoch * grp + (1|mouse)');
-rwd_lmeF = plot_2wayLME(uLapRwd(:,1)',uLapRwd(:,2)',bvgrp,lnlcols); ylim([0 1])
-xticklabels({'F','N','F','N'}); ylabel('P(Rewarded)')
+% rwdVarNames = {'rwd','epoch','grp','mouse'};
+% [rwd_lme_table] = get_lmetable([uLapRwd(:,1); uLapRwd(:,2)],bvgrp,mID,rwdVarNames);
+% rwd_lme = fitlme(rwd_lme_table,'rwd ~ epoch * grp + (1|mouse)', DummyVarCoding='effects');
+% rwd_lmeF = plot_2wayLME(uLapRwd(:,1)',uLapRwd(:,2)',bvgrp,lnlcols); ylim([0 1])
+% xticklabels({'F','N','F','N'}); ylabel('P(Rewarded)')
 
 lapVarNames = {'lap','epoch','grp','mouse'};
 [lap_lme_table] = get_lmetable([nLaps(:,1); nLaps(:,2)],bvgrp,mID,lapVarNames);
-lap_lme = fitlme(lap_lme_table,'lap ~ epoch * grp + (1|mouse)');
+lap_lme = fitlme(lap_lme_table,'lap ~ epoch * grp + (1|mouse)', DummyVarCoding='effects');
 lap_lmeF = plot_2wayLME(nLaps(:,1)',nLaps(:,2)',bvgrp,lnlcols); ylim([0 150])
 xticklabels({'F','N','F','N'}); ylabel('Laps')
 
 lapScoreVarNames = {'lapscore','epoch','grp','mouse'};
 [lapScore_lme_table] = get_lmetable([lapScore(:,1); lapScore(:,2)],bvgrp,mID,lapScoreVarNames);
-lapScore_lme = fitlme(lapScore_lme_table,'lapscore ~ epoch * grp + (1|mouse)');
+lapScore_lme = fitlme(lapScore_lme_table,'lapscore ~ epoch * grp + (1|mouse)', DummyVarCoding='effects');
 lapScore_lmeF = plot_2wayLME(lapScore(:,1)',lapScore(:,2)',bvgrp,lnlcols); ylim([-.5 1])
 xticklabels({'F','N','F','N'}); ylabel('P(Rwd > chance)')
 
 ldirwdVarNames = {'ldi','rwd','grp','mouse'};
 [ldirwdF_lme_table] = get_lmetable([uLDIxRwdF(:,1); uLDIxRwdF(:,2)],bvgrp,mID,ldirwdVarNames);
-ldirwdF_lme = fitlme(ldirwdF_lme_table,'ldi ~ rwd * grp + (1|mouse)');
+ldirwdF_lme = fitlme(ldirwdF_lme_table,'ldi ~ rwd * grp + (1|mouse)', DummyVarCoding='effects');
 ldirwdF_lmeF = plot_2wayLME(uLDIxRwdF(:,1)',uLDIxRwdF(:,2)',bvgrp,lnlcols); ylim([-.5 1])
 xticklabels({'Rwd','Miss','Rwd','Miss'}); ylabel('LDI'); ylim([-1 1])
 
 [ldirwdN_lme_table] = get_lmetable([uLDIxRwdN(:,1); uLDIxRwdN(:,2)],bvgrp,mID,ldirwdVarNames);
-ldirwdN_lme = fitlme(ldirwdN_lme_table,'ldi ~ rwd * grp + (1|mouse)');
+ldirwdN_lme = fitlme(ldirwdN_lme_table,'ldi ~ rwd * grp + (1|mouse)', DummyVarCoding='effects');
 ldirwdN_lmeF = plot_2wayLME(uLDIxRwdN(:,1)',uLDIxRwdN(:,2)',bvgrp,lnlcols); ylim([-.5 1])
 xticklabels({'Rwd','Miss','Rwd','Miss'}); ylabel('LDI'); ylim([-1 1])
 
@@ -683,12 +685,10 @@ end
 
 %% Waterfall by group RZ at 0
 
-unitgrp = 0; % Inclusion mask based on SI
+unitgrp = siBothID; % Inclusion mask based on SI
 
 if unitgrp == siBothID
     grptag = 'both';
-elseif unitgrp == siEithID
-    grptag = 'eith';
 elseif unitgrp == siFOnlID
     grptag = 'fonly';
 elseif unitgrp == siNOnlID
@@ -742,44 +742,51 @@ for i = 1:nMice
     [~,~,mousePkPst(i,:)] = plot_unitPkHisto(alnMouseMap(i).pstActive,binedges2*100,1,0);
     mousePkPreSum(i,:) = arrayfun(@(x) sum(mousePkPre(i,x:x+nvals-1)),1:nvals:size(mousePkPre,2)-nvals+1); % Combine bins for cleaner counts
     mousePkPstSum(i,:) = arrayfun(@(x) sum(mousePkPst(i,x:x+nvals-1)),1:nvals:size(mousePkPst,2)-nvals+1);
+
+    tmpUnitsca1 = siBothID(allMouseUnits) & mInds(i).logica1(allMouseUnits);
+    try subGrpca1 = [subGrpca1; ones(sum(tmpUnitsca1),1)*mInds(i).grpca1(1)]; catch; end
+    alnMouseMap(i).preca1 = alnMouseMap(i).pre(tmpUnitsca1,:);
+    alnMouseMap(i).pstca1 = alnMouseMap(i).pst(tmpUnitsca1,:);
+
 end
 alnSpMapPre = vertcat(alnMouseMap.preActive);
 alnSpMapPst = vertcat(alnMouseMap.pstActive);
 
-%% Original
-% Align spatial maps to RZ at center
-clear mousePkPreSum mousePkPstSum
-for i = 1:nMice
-    preRZBin = find(binpos > bvDat(i).rzPos(1),1);
-    pstRZBin = find(binpos > bvDat(i).rzPos(2),1);
-
-    tmpUnits = unitgrp & mInds(i).logisub; % Only pyrs in region & SI unit group
-    try subGrp  = [subGrp; ones(sum(tmpUnits),1)*mInds(i).grpsub(1)]; catch; end
-    rShiftUnit(tmpUnits) = mBin - pstRZBin;
-
-    alnMouseMap(i).pre = circshift(lcMap(tmpUnits,1:length(binpos)),     mBin - preRZBin, 2);
-    alnMouseMap(i).pst = circshift(lcMap(tmpUnits,length(binpos)+1:end), mBin - pstRZBin, 2);
-    [~,~,mousePkPre(i,:)] = plot_unitPkHisto(alnMouseMap(i).pre,binedges2*100,1,0);
-    [~,~,mousePkPst(i,:)] = plot_unitPkHisto(alnMouseMap(i).pst,binedges2*100,1,0);
-    mousePkPreSum(i,:) = arrayfun(@(x) sum(mousePkPre(i,x:x+nvals-1)),1:nvals:size(mousePkPre,2)-nvals+1); % Combine bins for cleaner counts
-    mousePkPstSum(i,:) = arrayfun(@(x) sum(mousePkPst(i,x:x+nvals-1)),1:nvals:size(mousePkPst,2)-nvals+1);
-
-    tmpUnitsca1 = unitgrp & mInds(i).logica1;
-    try subGrpca1 = [subGrpca1; ones(sum(tmpUnitsca1),1)*mInds(i).grpca1(1)]; catch; end
-    alnMouseMap(i).preca1 = circshift(lcMap(tmpUnitsca1,1:length(binpos)),     mBin - preRZBin, 2);
-    alnMouseMap(i).pstca1 = circshift(lcMap(tmpUnitsca1,length(binpos)+1:end), mBin - pstRZBin, 2);
-end
-alnSpMapPre = vertcat(alnMouseMap.pre);
-alnSpMapPst = vertcat(alnMouseMap.pst);
-
 alnSpMapPreca1 = vertcat(alnMouseMap.preca1);
 alnSpMapPstca1 = vertcat(alnMouseMap.pstca1);
-%%
+
+% %% Original
+% % Align spatial maps to RZ at center
+% clear mousePkPreSum mousePkPstSum
+% for i = 1:nMice
+%     preRZBin = find(binpos > bvDat(i).rzPos(1),1);
+%     pstRZBin = find(binpos > bvDat(i).rzPos(2),1);
+% 
+%     tmpUnits = unitgrp & mInds(i).logisub; % Only pyrs in region & SI unit group
+%     try subGrp  = [subGrp; ones(sum(tmpUnits),1)*mInds(i).grpsub(1)]; catch; end
+%     rShiftUnit(tmpUnits) = mBin - pstRZBin;
+% 
+%     alnMouseMap(i).pre = circshift(lcMap(tmpUnits,1:length(binpos)),     mBin - preRZBin, 2);
+%     alnMouseMap(i).pst = circshift(lcMap(tmpUnits,length(binpos)+1:end), mBin - pstRZBin, 2);
+%     [~,~,mousePkPre(i,:)] = plot_unitPkHisto(alnMouseMap(i).pre,binedges2*100,1,0);
+%     [~,~,mousePkPst(i,:)] = plot_unitPkHisto(alnMouseMap(i).pst,binedges2*100,1,0);
+%     mousePkPreSum(i,:) = arrayfun(@(x) sum(mousePkPre(i,x:x+nvals-1)),1:nvals:size(mousePkPre,2)-nvals+1); % Combine bins for cleaner counts
+%     mousePkPstSum(i,:) = arrayfun(@(x) sum(mousePkPst(i,x:x+nvals-1)),1:nvals:size(mousePkPst,2)-nvals+1);
+% 
+%     tmpUnitsca1 = unitgrp & mInds(i).logica1;
+%     try subGrpca1 = [subGrpca1; ones(sum(tmpUnitsca1),1)*mInds(i).grpca1(1)]; catch; end
+%     alnMouseMap(i).preca1 = circshift(lcMap(tmpUnitsca1,1:length(binpos)),     mBin - preRZBin, 2);
+%     alnMouseMap(i).pstca1 = circshift(lcMap(tmpUnitsca1,length(binpos)+1:end), mBin - pstRZBin, 2);
+% end
+% alnSpMapPre = vertcat(alnMouseMap.pre);
+% alnSpMapPst = vertcat(alnMouseMap.pst);
+% 
+
 for i = 1:2
     alnSpMap(i).pre = alnSpMapPre(subGrp == i,:);
     alnSpMap(i).pst = alnSpMapPst(subGrp == i,:);
-    % alnSpMap(i).preca1 = alnSpMapPreca1(subGrpca1 == i,:);
-    % alnSpMap(i).pstca1 = alnSpMapPstca1(subGrpca1 == i,:);
+    alnSpMap(i).preca1 = alnSpMapPreca1(subGrpca1 == i,:);
+    alnSpMap(i).pstca1 = alnSpMapPstca1(subGrpca1 == i,:);
 
     [fnames(i).spBothPreSortPreFig,tmpMap,mSort(i).sortPre] = plot_unitWaterfall(alnSpMap(i).pre,binedges,0,1,0);
     % xticks([1, round(nBins)/2, nBins]); xticklabels([-90, 0, 90])
@@ -1128,7 +1135,7 @@ end
 %% Bootstrap downsample units PVC analysis (only comparing strong adapters)
 
 nshufs_u = 1000;
-nshufs_s = 100;
+nshufs_s = 200;
 nSamps = sum(siBothID & grp(1).logica1); % Match # CA1
 nAllca1 = sum(useCC & grp(1).logica1);
 dth = 0.3;  % Distance from peak threshold (m)
@@ -1164,68 +1171,145 @@ for i = 1:nshufs_u
     dsRatio_units(i) = sum(dsTypes == 3) / nAllca1;
 end
 
+%% Bootstrap downsample spikes PVC analysis
+
+clear dsPVCID_spike
+ct = 1;
+for j = 1:nMice
+    if ismember(mID(j),bvgrp(1).mID) % Skips weak adapters
+        try % Skips mice with no subiculum units
+            cd(datT.fpath{j})
+
+            epochfile = dir("*_dat50.mat");
+            load(epochfile.name)
+
+            useUnits = recID(mInds(j).logisub & siBothID,3);
+
+            preRZBin = find(binpos > bvDat(j).rzPos(1),1);
+            pstRZBin = find(binpos > bvDat(j).rzPos(2),1);
+
+            for i = 1:nshufs_s
+                [dsRootF,tmpF] = ds_spikes(rootFrst,dsSpk);
+                [dsRootN,tmpN] = ds_spikes(rootLast,dsSpk);
+                [tmpMapF,pkLocF] = get_rmap(dsRootF,sessFrst,useUnits);
+                [tmpMapN,pkLocN] = get_rmap(dsRootN,sessLast,useUnits);
+                alnMapF = circshift(tmpMapF, mBin - preRZBin, 2);
+                alnMapN = circshift(tmpMapN, mBin - pstRZBin, 2);
+
+                % Gut check down sampling
+                % [~,tmpMap,tmpSort] = plot_unitWaterfall(alnMouseMap(i).preActive,binedges,0,1,0);
+                % plot_unitWaterfall(alnMapF,binedges,tmpSort,1,0);
+                % [~,tmpMap,tmpSort] = plot_unitWaterfall(alnMouseMap(i).pstActive,binedges,0,1,0);
+                % plot_unitWaterfall(alnMapN,binedges,tmpSort,1,0);
+
+                normF = alnMapF ./ max(alnMapF,[],2);
+                normN = alnMapN ./ max(alnMapN,[],2);
+
+                pvPrePst = corr(normF,normN);
+                dsPVCID_spike(i,ct) = mean(pvPrePst(idMat),'all');                
+            end
+            ct = ct +1;
+        end
+    end
+end
+cd(groupSDir)
+if saveFlag
+    save('subRwdShift_ds_pvc_ratio','dsPVCID_spike','dsPVCID_units','dsRatio_units')
+end
+
+%% Plot downsampled PVC and Ratio shuffles against real
+load('subRwdShift_ds_pvc_ratio')
+
+pvPrePstsub = corr(posNormPst,posNormPre);
+pvPrePstca1 = corr(posNormPstCA1,posNormPreCA1);
+realSubPVC = mean(pvPrePstsub(idMat),'all');
+realCA1PVC = mean(pvPrePstca1(idMat),'all');
+udsPVCID_spike = mean(dsPVCID_spike,2,'omitnan');
+
+probBins = 0:0.01:1;
+dsDistro_pvc_units = histcounts(dsPVCID_units,probBins) ./ nshufs_u;
+dsDistro_pvc_spike = histcounts(udsPVCID_spike,probBins) ./ nshufs_s;
+
+dsPVCF = plot_dsHisto(realSubPVC,realCA1PVC,probBins,dsDistro_pvc_units,dsDistro_pvc_spike,rgncols);
+xlim([0.4 1]); ylabel('Probability'); xlabel('Mean RR PVC')
+
+realSubRR = sum(typeVec(1).types == 3)/sum(useCC & grp(1).logisub);
+realCA1RR = 24/sum(useCC & grp(1).logica1); % Hard coded CA1 RR ratio 
+dsDistro_rtn_units = histcounts(dsRatio_units,probBins);
+dsDistro_rtn_units = dsDistro_rtn_units ./ nshufs_u;
+
+dsRatioF = plot_dsHisto(realSubRR,realCA1RR,probBins,dsDistro_rtn_units,[],rgncols);
+ylim([0 0.2]); ylabel('Probability'); xlabel('RR Ratio of population')
+
+if saveFlag
+    fsave(dsPVCF,[sbase 'subVca1_rr_pvc_histo'],1,1)
+    fsave(dsRatioF,[sbase 'subVca1_rr_ratio_histo'],1,1)
+end
+
 %% Bootstrap downsmapled units and spikes Decoders
-nshufs_dc = 14;
-tau = 0.5; 
-nCA1DC = vertcat(mInds(bvgrp(1).bvInd).nCA1); % To match CA1 decoder downsample
-nCA1DC = round(mean(nCA1DC(nCA1DC > 0)));
-dsLocs = [];
-dsMeans = [];
-dsSpk = (1 - uFRCA1/uFRSub); % Proportion of spikes to remove per Sub unit
+nshufs_dc  = 10;
+tau        = 0.5; 
+nCA1DC     = vertcat(mInds(bvgrp(1).bvInd).nCA1); % To match CA1 decoder downsample
+nCA1DC     = round(mean(nCA1DC(nCA1DC > 0)));
+dsUntLocs  = [];
+dsUntMeans = [];
+dsSpkLocs  = [];
+dsSpkMeans = [];
 
 tic
 for j = 1:nMice
     if ismember(mID(j),bvgrp(1).mID)
-        cd(datT.fpath{j})
+        try
+            cd(datT.fpath{j})
 
-        epochfile = dir("*_dat50.mat");
-        load(epochfile.name)
-        disp(['Starting bootstrap downsample decoding for ' rootFrst.name])
+            epochfile = dir("*_dat50.mat");
+            load(epochfile.name)
+            disp(['Starting bootstrap downsample decoding for ' rootFrst.name])
 
-        useUnits = recID(mInds(j).logisub & useCC,3);
-        % if ~isempty(useUnits) % Downsample Units
-        %     for i = 1:nshufs_dc
-        %         usePyrs = datasample(useUnits,nCA1DC,'Replace',false);
-        %         [~,useInds] = ismember(usePyrs,rootFrst.good);
-        %         [dsDCfxf] = decodePosBayes(rootFrst,sessFrst,frstHalf.posfr(useInds,:),usePyrs,tau);
-        %         [dsDCnxn] = decodePosBayes(rootLast,sessLast,lastHalf.posfr(useInds,:),usePyrs,tau);
-        %         [dsDCnxf] = decodePosBayes(rootLast,sessLast,frstHalf.posfr(useInds,:),usePyrs,tau);
-        % 
-        %         [errLocs, errMeans] = plot_bayesErrHisto(0:0.05:0.95,dsDCfxf,dsDCnxn,dsDCnxf,0);
-        %         dsLocs = [dsLocs; errLocs];
-        %         dsMeans = [dsMeans; errMeans];
-        %     end
-        % end
+            useUnits = recID(mInds(j).logisub & useCC,3);
+            for i = 1:nshufs_dc
+                usePyrs = datasample(useUnits,nCA1DC,'Replace',false);
+                [~,useInds] = ismember(usePyrs,rootFrst.good);
+                [dsDCfxfU] = decodePosBayes(rootFrst,sessFrst,frstHalf.posfr(useInds,:),usePyrs,tau);
+                [dsDCnxnU] = decodePosBayes(rootLast,sessLast,lastHalf.posfr(useInds,:),usePyrs,tau);
+                [dsDCnxfU] = decodePosBayes(rootLast,sessLast,frstHalf.posfr(useInds,:),usePyrs,tau);
 
-        % [~,useInds] = ismember(useUnits,rootFrst.good);
-        if ~isempty(useUnits) % Downsample Spikes
+                [errLocsU, errMeansU] = plot_bayesErrHisto(0:0.05:0.95,dsDCfxfU,dsDCnxnU,dsDCnxfU,0);
+                dsUntLocs = [dsUntLocs; errLocsU];
+                dsUntMeans = [dsUntMeans; errMeansU];
+            end
+
             for i = 1:nshufs_dc
                 [dsRootF,tmpF] = ds_spikes(rootFrst,dsSpk);
                 [dsRootN,tmpN] = ds_spikes(rootLast,dsSpk);
                 [tmpMapF,pkLocF] = get_rmap(dsRootF,sessFrst,useUnits);
                 [tmpMapN,pkLocN] = get_rmap(dsRootN,sessLast,useUnits);
 
-                [dsDCfxf] = decodePosBayes(dsRootF,sessFrst,tmpMapF,useUnits,tau);
-                [dsDCnxn] = decodePosBayes(dsRootN,sessLast,tmpMapN,useUnits,tau);
-                [dsDCnxf] = decodePosBayes(dsRootN,sessLast,tmpMapF,useUnits,tau);
+                [dsDCfxfS] = decodePosBayes(dsRootF,sessFrst,tmpMapF,useUnits,tau);
+                [dsDCnxnS] = decodePosBayes(dsRootN,sessLast,tmpMapN,useUnits,tau);
+                [dsDCnxfS] = decodePosBayes(dsRootN,sessLast,tmpMapF,useUnits,tau);
 
-                [errLocs, errMeans] = plot_bayesErrHisto(0:0.05:0.95,dsDCfxf,dsDCnxn,dsDCnxf,0);
-                dsLocs = [dsLocs; errLocs];
-                dsMeans = [dsMeans; errMeans];
+                [errLocsS, errMeansS] = plot_bayesErrHisto(0:0.05:0.95,dsDCfxfS,dsDCnxnS,dsDCnxfS,0);
+                dsSpkLocs = [dsSpkLocs; errLocsS];
+                dsSpkMeans = [dsSpkMeans; errMeansS];
             end
+        catch
+            disp('done goofed')
         end
     end
     toc
 end
 cd(groupSDir)
 
-save([sbase 'ds-spike_dc_err'],'dsLocs','dsMeans')
+save([sbase 'ds_dc3'],'dsSpkLocs','dsSpkMeans','dsUntLocs','dsUntMeans')
 
 %%
-load([sbase 'ds-unit_dc_err'])
+load([sbase 'ds_dc'])
 dsUntMean = dsMeans; dsUntLocs = dsLocs;
+dsUntMean = [mean(reshape(dsMeans(:,1),[13 7]),2) mean(reshape(dsMeans(:,2),[13 7]),2) mean(reshape(dsMeans(:,3),[13 7]),2)];
 load([sbase 'ds-spike_dc_err'])
-dsSpkMean = dsMeans; dsSpkLocs = dsLocs;
+dsSpkLocs = dsLocs;
+dsSpkMean = [mean(reshape(dsMeans(:,1),[nshufs_dc 7]),2) mean(reshape(dsMeans(:,2),[nshufs_dc 7]),2) mean(reshape(dsMeans(:,3),[nshufs_dc 7]),2)];
 
 errbins = 0:0.025:0.95;
 sublocs = mean(vertcat(dcDat(bvgrp(1).bvInd).errLocsSub),'omitnan');
@@ -1263,68 +1347,6 @@ ylim([0 0.5]); ylabel('Probability'); xlabel('NxN Decode Err (m)')
 dsDCErrnxf = plot_dsHisto(sublocs(3),ca1locs(3),errbins,dsDistro_lcnxf_units,dsDistro_lcnxf_spike,rgncols);
 ylim([0 0.5]); ylabel('Probability'); xlabel('NxN Decode Err (m)')
 
-%% Bootstrap downsample spikes PVC analysis
-
-for j = 1:nMice
-    if ismember(mID(j),bvgrp(1).mID)
-        cd(datT.fpath{j})
-
-        epochfile = dir("*_dat50.mat");
-        load(epochfile.name)
-
-        useUnits = recID(mInds(j).logisub & siBothID,3);
-
-        preRZBin = find(binpos > bvDat(j).rzPos(1),1);
-        pstRZBin = find(binpos > bvDat(j).rzPos(2),1);
-
-        for i = 1:nshufs_s
-            [dsRootF,tmpF] = ds_spikes(rootFrst,dsSpk);
-            [dsRootN,tmpN] = ds_spikes(rootLast,dsSpk);
-            [tmpMapF,pkLocF] = get_rmap(dsRootF,sessFrst,useUnits);
-            [tmpMapN,pkLocN] = get_rmap(dsRootN,sessLast,useUnits);
-            alnMapF = circshift(tmpMapF, mBin - preRZBin, 2);
-            alnMapN = circshift(tmpMapN, mBin - pstRZBin, 2);
-
-            dsmap(i).mapF = [dsmap(i).mapF; alnMapF];
-            dsmap(i).mapN = [dsmap(i).mapN; alnMapN];
-        end
-    end
-end
-cd(groupSDir)
-
-for i = 1:nshufs_s
-    normF = dsmap(i).mapF ./ max(dsmap(i).mapF,[],2);
-    normN = dsmap(i).mapN ./ max(dsmap(i).mapN,[],2);
-    pvPrePst = corr(normF,normN);
-    dsPVCID_spike(i) = mean(pvPrePst(dgMat),'all');
-end
-
-%% Plot downsampled PVC and Ratio shuffles against real
-pvPrePstsub = corr(posNormPst,posNormPre);
-pvPrePstca1 = corr(posNormPstCA1,posNormPreCA1);
-realSubPVC = mean(pvPrePstsub(idMat),'all');
-realCA1PVC = mean(pvPrePstca1(idMat),'all');
-
-probBins = 0:0.01:1;
-dsDistro_pvc_units = histcounts(dsPVCID_units,probBins) ./ nshufs_u;
-dsDistro_pvc_spike = histcounts(dsPVCID_spike,probBins) ./ nshufs_s;
-
-dsPVCF = plot_dsHisto(realSubPVC,realCA1PVC,probBins,dsDistro_pvc_units,dsDistro_pvc_spike,rgncols);
-ylim([0 0.75]); xlim([0.4 1]); ylabel('Probability'); xlabel('Mean RR PVC')
-
-realSubRR = typeNs(3)/sum(useCC & grp(1).logisub);
-realCA1RR = 24/sum(useCC & grp(1).logica1); % Hard coded CA1 RR ratio 
-dsDistro_rtn_units = histcounts(dsRatio_units,probBins);
-dsDistro_rtn_units = dsDistro_rtn_units ./ nshufs_u;
-
-dsRatioF = plot_dsHisto(realSubRR,realCA1RR,probBins,dsDistro_rtn_units,[],rgncols);
-ylim([0 0.15]); ylabel('Probability'); xlabel('RR Ratio of population')
-
-if saveFlag
-    fsave(dsPVCF,[sbase 'subVca1_rr_pvc_histo'],1,1)
-    fsave(dsRatioF,[sbase 'subVca1_rr_ratio_histo'],1,1)
-end
-
 %% LME diagonal / off diagonal comparison
 idMat = logical(eye(size(pvPrePst)));
 dgMat = logical(spdiags([1 1],[-round(nBins/2) round(nBins/2)],nBins,nBins));
@@ -1354,36 +1376,19 @@ for i = 1:nMice
     uPVCPstOddEvnDG(i) = mean(pvOddEvn(i).pst(dgMat),'all','omitnan');
 end
 
-% for j = 1:2
-%     [~,ps(j).lc_pv_PrePst_idVdg,~,stats(j).lc_pv_PrePst_idVdg] = ttest(uPVCorrID(bvgrp(j).bvInd),uPVCorrDG(bvgrp(j).bvInd));
-%     [~,ps(j).lc_pv_PreOddEvn_idVdg,~,stats(j).lc_pv_PreOddEvn_idVdg] = ttest(uPVCPreOddEvnID(bvgrp(j).bvInd),uPVCPreOddEvnDG(bvgrp(j).bvInd));
-%     [~,ps(j).lc_pv_PstOddEvn_idVdg,~,stats(j).lc_pv_PstOddEvn_idVdg] = ttest(uPVCPstOddEvnID(bvgrp(j).bvInd),uPVCPstOddEvnDG(bvgrp(j).bvInd));
-% 
-%     fnames(j).pvPrePstCompF    = plot_PVCorrComp(uPVCorrID(bvgrp(j).bvInd),uPVCorrDG(bvgrp(j).bvInd), ps(j).lc_pv_PrePst_idVdg,lnlcols(j,:)); xticklabels({'RR','TR'})
-%     fnames(j).pvPreOddEvnCompF = plot_PVCorrComp(uPVCPreOddEvnID(bvgrp(j).bvInd),uPVCPreOddEvnDG(bvgrp(j).bvInd),ps(j).lc_pv_PreOddEvn_idVdg,lnlcols(j,:)./2);
-%     fnames(j).pvPstOddEvnCompF = plot_PVCorrComp(uPVCPstOddEvnID(bvgrp(j).bvInd),uPVCPstOddEvnDG(bvgrp(j).bvInd),ps(j).lc_pv_PstOddEvn_idVdg,lnlcols(j,:));
-% 
-%     if saveFlag
-%         fsave(fnames(j).pvPrePstCompF,[sbase 'lc_pv_comp_allSICells_prepost_align' grp(j).sname])
-%         fsave(fnames(j).pvPreOddEvnCompF,[sbase 'lc_pv_comp_allSICells_preoddeven' grp(j).sname])
-%         fsave(fnames(j).pvPstOddEvnCompF,[sbase 'lc_pv_comp_allSICells_pstoddeven' grp(j).sname])
-%         close all
-%     end
-% end
-
 pvcVarNames = {'pvc','onIDLine','grp','mouse'};
 [uPV_FN_lme_table] = get_lmetable([uPVCorrDG'; uPVCorrID'],bvgrp,mID,pvcVarNames);
-uPV_FN_lme = fitlme(uPV_FN_lme_table,'pvc ~ onIDLine * grp + (1|mouse)');
+uPV_FN_lme = fitlme(uPV_FN_lme_table,'pvc ~ onIDLine * grp + (1|mouse)',DummyVarCoding='effects');
 pv_FN_lmeF = plot_2wayLME(uPVCorrID,uPVCorrDG,bvgrp,lnlcols);
 xticklabels({'RR','TR','RR','TR'})
 
 [uPV_FOE_lme_table] = get_lmetable([uPVCPreOddEvnDG'; uPVCPreOddEvnID'],bvgrp,mID,pvcVarNames);
-uPV_FOE_lme = fitlme(uPV_FOE_lme_table,'pvc ~ onIDLine * grp + (1|mouse)');
+uPV_FOE_lme = fitlme(uPV_FOE_lme_table,'pvc ~ onIDLine * grp + (1|mouse)',DummyVarCoding='effects');
 pv_FOE_lmeF = plot_2wayLME(uPVCPreOddEvnID,uPVCPreOddEvnDG,bvgrp,lnlcols);
 xticklabels({'ID','Off-ID','ID','Off-ID'})
 
 [uPV_NOE_lme_table] = get_lmetable([uPVCPstOddEvnDG'; uPVCPstOddEvnID'],bvgrp,mID,pvcVarNames);
-uPV_NOE_lme = fitlme(uPV_NOE_lme_table,'pvc ~ onIDLine * grp + (1|mouse)');
+uPV_NOE_lme = fitlme(uPV_NOE_lme_table,'pvc ~ onIDLine * grp + (1|mouse)',DummyVarCoding='effects');
 pv_NOE_lmeF = plot_2wayLME(uPVCPstOddEvnID,uPVCPstOddEvnDG,bvgrp,lnlcols);
 xticklabels({'ID','Off-ID','ID','Off-ID'})
 
@@ -1508,115 +1513,115 @@ end
 
 %% Velocity Corr across time
 
-lapcutoff = 65;
-for i = 1:nMice
-    nTrialsPre(i) = size(bvDat(i).vCorPre,1);
-    nTrialsPst(i) = size(bvDat(i).vCorPst,1);
-end
-maxTr = [max(nTrialsPre) max(nTrialsPst)];
-vcXlapPre = NaN(maxTr(1),nMice);
-vcXlapPst = NaN(maxTr(1),nMice);
-
-for i = 1:nMice
-    vcXlapPre(1:nTrialsPre(i),i) = bvDat(i).vCorPre(:,1);
-    vcXlapPst(1:nTrialsPst(i),i) = bvDat(i).vCorPst(:,1);
-end
-
-vcXlapPre = vcXlapPre(1:lapcutoff,:);
-vcXlapPst = vcXlapPst(1:lapcutoff,:);
-
-vcXlapFig = figure; hold on;
-set(gcf,'units','normalized','position',[0.4 0.35 0.24 0.30])
-[preCIup,preCIdn] = get_CI(vcXlapPre'); 
-[pstCIup,pstCIdn] = get_CI(vcXlapPst'); 
-plot_CIs(1:lapcutoff,preCIup,preCIdn,fvncols(1,:))
-plot_CIs(1:lapcutoff,pstCIup,pstCIdn,fvncols(2,:))
-plot(1:lapcutoff,nanmean(vcXlapPre'),'Color',fvncols(1,:),'LineWidth',2)
-plot(1:lapcutoff,nanmean(vcXlapPst'),'Color',fvncols(2,:),'LineWidth',2)
-ylim([-0.05 1]); ylabel('Velocity Corr.'); xlabel('Lap #'); xlim([0 lapcutoff]);
-legend({'F-->F','N-->N'},'location','nw')
-set(gca,'FontSize',16,'FontName','Arial')
-
-if saveFlag
-    fsave(vcXlapFig,[sbase 'bhv_v_corr_laps'])
-end
+% lapcutoff = 65;
+% for i = 1:nMice
+%     nTrialsPre(i) = size(bvDat(i).vCorPre,1);
+%     nTrialsPst(i) = size(bvDat(i).vCorPst,1);
+% end
+% maxTr = [max(nTrialsPre) max(nTrialsPst)];
+% vcXlapPre = NaN(maxTr(1),nMice);
+% vcXlapPst = NaN(maxTr(1),nMice);
+% 
+% for i = 1:nMice
+%     vcXlapPre(1:nTrialsPre(i),i) = bvDat(i).vCorPre(:,1);
+%     vcXlapPst(1:nTrialsPst(i),i) = bvDat(i).vCorPst(:,1);
+% end
+% 
+% vcXlapPre = vcXlapPre(1:lapcutoff,:);
+% vcXlapPst = vcXlapPst(1:lapcutoff,:);
+% 
+% vcXlapFig = figure; hold on;
+% set(gcf,'units','normalized','position',[0.4 0.35 0.24 0.30])
+% [preCIup,preCIdn] = get_CI(vcXlapPre'); 
+% [pstCIup,pstCIdn] = get_CI(vcXlapPst'); 
+% plot_CIs(1:lapcutoff,preCIup,preCIdn,fvncols(1,:))
+% plot_CIs(1:lapcutoff,pstCIup,pstCIdn,fvncols(2,:))
+% plot(1:lapcutoff,nanmean(vcXlapPre'),'Color',fvncols(1,:),'LineWidth',2)
+% plot(1:lapcutoff,nanmean(vcXlapPst'),'Color',fvncols(2,:),'LineWidth',2)
+% ylim([-0.05 1]); ylabel('Velocity Corr.'); xlabel('Lap #'); xlim([0 lapcutoff]);
+% legend({'F-->F','N-->N'},'location','nw')
+% set(gca,'FontSize',16,'FontName','Arial')
+% 
+% if saveFlag
+%     fsave(vcXlapFig,[sbase 'bhv_v_corr_laps'])
+% end
 
 %% Lick DI across time
 
-for i = 1:nMice
-    nTrialsPre(i) = size(bvDat(i).preLckDI,1);
-    nTrialsPst(i) = size(bvDat(i).pstLckDI,1);
-end
-maxTr = [max(nTrialsPre) max(nTrialsPst)];
-lDIXlapPre = NaN(maxTr(1),nMice);
-lDIXlapPst = NaN(maxTr(1),nMice);
-
-for i = 1:nMice
-    lDIXlapPre(1:nTrialsPre(i),i) = bvDat(i).preLckDI(:,1);
-    lDIXlapPst(1:nTrialsPst(i),i) = bvDat(i).pstLckDI(:,1);
-end
-
-lDIXlapPre = lDIXlapPre(1:lapcutoff,:);
-lDIXlapPst = lDIXlapPst(1:lapcutoff,:);
-
-lDIXlapFig = figure; hold on;
-set(gcf,'units','normalized','position',[0.4 0.35 0.24 0.30])
-[preCIup,preCIdn] = get_CI(lDIXlapPre'); 
-[pstCIup,pstCIdn] = get_CI(lDIXlapPst'); 
-plot_CIs(1:lapcutoff,preCIup,preCIdn,fvncols(1,:))
-plot_CIs(1:lapcutoff,pstCIup,pstCIdn,fvncols(2,:))
-plot(1:lapcutoff,nanmean(lDIXlapPre'),'Color',fvncols(1,:),'LineWidth',2)
-plot(1:lapcutoff,nanmean(lDIXlapPst'),'Color',fvncols(2,:),'LineWidth',2)
-ylim([-0.05 1]); ylabel('Lick DI'); xlabel('Lap #'); xlim([0 lapcutoff]);
-legend({'Familiar','Novel'},'location','nw')
-set(gca,'FontSize',16,'FontName','Arial')
-
-if saveFlag
-    fsave(lDIXlapFig,[sbase 'bhv_lickDI_laps'])
-end
+% for i = 1:nMice
+%     nTrialsPre(i) = size(bvDat(i).preLckDI,1);
+%     nTrialsPst(i) = size(bvDat(i).pstLckDI,1);
+% end
+% maxTr = [max(nTrialsPre) max(nTrialsPst)];
+% lDIXlapPre = NaN(maxTr(1),nMice);
+% lDIXlapPst = NaN(maxTr(1),nMice);
+% 
+% for i = 1:nMice
+%     lDIXlapPre(1:nTrialsPre(i),i) = bvDat(i).preLckDI(:,1);
+%     lDIXlapPst(1:nTrialsPst(i),i) = bvDat(i).pstLckDI(:,1);
+% end
+% 
+% lDIXlapPre = lDIXlapPre(1:lapcutoff,:);
+% lDIXlapPst = lDIXlapPst(1:lapcutoff,:);
+% 
+% lDIXlapFig = figure; hold on;
+% set(gcf,'units','normalized','position',[0.4 0.35 0.24 0.30])
+% [preCIup,preCIdn] = get_CI(lDIXlapPre'); 
+% [pstCIup,pstCIdn] = get_CI(lDIXlapPst'); 
+% plot_CIs(1:lapcutoff,preCIup,preCIdn,fvncols(1,:))
+% plot_CIs(1:lapcutoff,pstCIup,pstCIdn,fvncols(2,:))
+% plot(1:lapcutoff,nanmean(lDIXlapPre'),'Color',fvncols(1,:),'LineWidth',2)
+% plot(1:lapcutoff,nanmean(lDIXlapPst'),'Color',fvncols(2,:),'LineWidth',2)
+% ylim([-0.05 1]); ylabel('Lick DI'); xlabel('Lap #'); xlim([0 lapcutoff]);
+% legend({'Familiar','Novel'},'location','nw')
+% set(gca,'FontSize',16,'FontName','Arial')
+% 
+% if saveFlag
+%     fsave(lDIXlapFig,[sbase 'bhv_lickDI_laps'])
+% end
 
 %% Velocity vs PV Corr analysis
 
-vcXpvcPrePre = [];
-vcXpvcPrePst = [];
-vcXpvcPstPre = [];
-vcXpvcPstPst = [];
-
-for i = 1:nMice
-    % vcXpvcPrePre = [vcXpvcPrePre; vcXlapPre(:,i), pvXlapPrePre(2:end,i)];   % [Vcorr, PVC] concatenated for all mice
-    % vcXpvcPrePst = [vcXpvcPrePst; vcXlapPre(:,i), pvXlapPrePst(2:end,i)];
-    vcXpvcPrePre = [vcXpvcPrePre; vcXlapPre(:,i), pvXlapPrePre(:,i)];   % [Vcorr, PVC] concatenated for all mice
-    % vcXpvcPrePst = [vcXpvcPrePst; vcXlapPre(:,i), pvXlapPrePst(:,i)];
-    % vcXpvcPstPre = [vcXpvcPstPre; vcXlapPst(:,i), pvXlapPstPre(:,i)];
-    vcXpvcPstPst = [vcXpvcPstPst; vcXlapPst(:,i), pvXlapPstPst(:,i)];
-end
-preNans = isnan(vcXpvcPrePre); preNans = sum(preNans,2) > 0;
-pstNans = isnan(vcXpvcPstPst); pstNans = sum(pstNans,2) > 0;
-vcXpvcPrePre(preNans,:) = [];
-vcXpvcPstPst(pstNans,:) = [];
-
-mdlVPreXPVCprepre = get_linfit(vcXpvcPrePre(:,1),vcXpvcPrePre(:,2));
-mdlVPreXPVCpstpst = get_linfit(vcXpvcPstPst(:,1),vcXpvcPstPst(:,2));
-
-vcXpvcF = figure; hold on
-plot(vcXpvcPrePre(:,1),vcXpvcPrePre(:,2),'o','Color',fvncols(1,:))
-plot(vcXpvcPstPst(:,1),vcXpvcPstPst(:,2),'o','Color',fvncols(2,:))
-plot(vcXpvcPrePre(:,1),mdlVPreXPVCprepre.ypred,'Color',fvncols(1,:),'LineWidth',2)
-plot(vcXpvcPstPst(:,1),mdlVPreXPVCpstpst.ypred,'Color',fvncols(2,:),'LineWidth',2)
-xlim([-1 1]); xlabel('Velocity Correlation');
-ylim([0 1]); ylabel('PV Correlation');
-legend({'F-F Vel -> F-F PVC','N-N Vel -> N-N PVC'},'location','ne')
-set(gca,'FontSize',16,'FontName','Arial')
-xlims = xlim;
-ylims = ylim;
-text(xlims(2) - .9*diff(xlims), ylims(2)-.1*diff(ylims),  ['R = ' num2str(mdlVPreXPVCprepre.r, 3)], 'Color', fvncols(1,:), 'FontSize', 12)
-text(xlims(2) - .9*diff(xlims), ylims(2)-.15*diff(ylims), ['p = ' num2str(mdlVPreXPVCprepre.p, 3)], 'Color', fvncols(1,:), 'FontSize', 12)
-text(xlims(2) - .9*diff(xlims), ylims(2)-.25*diff(ylims), ['R = ' num2str(mdlVPreXPVCpstpst.r, 3)], 'Color', fvncols(2,:), 'FontSize', 12)
-text(xlims(2) - .9*diff(xlims), ylims(2)-.3*diff(ylims),  ['p = ' num2str(mdlVPreXPVCpstpst.p, 3)], 'Color', fvncols(2,:), 'FontSize', 12)
-
-if saveFlag
-    fsave(vcXpvcF,[sbase '_vCorrXPVC'])
-end
+% vcXpvcPrePre = [];
+% vcXpvcPrePst = [];
+% vcXpvcPstPre = [];
+% vcXpvcPstPst = [];
+% 
+% for i = 1:nMice
+%     % vcXpvcPrePre = [vcXpvcPrePre; vcXlapPre(:,i), pvXlapPrePre(2:end,i)];   % [Vcorr, PVC] concatenated for all mice
+%     % vcXpvcPrePst = [vcXpvcPrePst; vcXlapPre(:,i), pvXlapPrePst(2:end,i)];
+%     vcXpvcPrePre = [vcXpvcPrePre; vcXlapPre(:,i), pvXlapPrePre(:,i)];   % [Vcorr, PVC] concatenated for all mice
+%     % vcXpvcPrePst = [vcXpvcPrePst; vcXlapPre(:,i), pvXlapPrePst(:,i)];
+%     % vcXpvcPstPre = [vcXpvcPstPre; vcXlapPst(:,i), pvXlapPstPre(:,i)];
+%     vcXpvcPstPst = [vcXpvcPstPst; vcXlapPst(:,i), pvXlapPstPst(:,i)];
+% end
+% preNans = isnan(vcXpvcPrePre); preNans = sum(preNans,2) > 0;
+% pstNans = isnan(vcXpvcPstPst); pstNans = sum(pstNans,2) > 0;
+% vcXpvcPrePre(preNans,:) = [];
+% vcXpvcPstPst(pstNans,:) = [];
+% 
+% mdlVPreXPVCprepre = get_linfit(vcXpvcPrePre(:,1),vcXpvcPrePre(:,2));
+% mdlVPreXPVCpstpst = get_linfit(vcXpvcPstPst(:,1),vcXpvcPstPst(:,2));
+% 
+% vcXpvcF = figure; hold on
+% plot(vcXpvcPrePre(:,1),vcXpvcPrePre(:,2),'o','Color',fvncols(1,:))
+% plot(vcXpvcPstPst(:,1),vcXpvcPstPst(:,2),'o','Color',fvncols(2,:))
+% plot(vcXpvcPrePre(:,1),mdlVPreXPVCprepre.ypred,'Color',fvncols(1,:),'LineWidth',2)
+% plot(vcXpvcPstPst(:,1),mdlVPreXPVCpstpst.ypred,'Color',fvncols(2,:),'LineWidth',2)
+% xlim([-1 1]); xlabel('Velocity Correlation');
+% ylim([0 1]); ylabel('PV Correlation');
+% legend({'F-F Vel -> F-F PVC','N-N Vel -> N-N PVC'},'location','ne')
+% set(gca,'FontSize',16,'FontName','Arial')
+% xlims = xlim;
+% ylims = ylim;
+% text(xlims(2) - .9*diff(xlims), ylims(2)-.1*diff(ylims),  ['R = ' num2str(mdlVPreXPVCprepre.r, 3)], 'Color', fvncols(1,:), 'FontSize', 12)
+% text(xlims(2) - .9*diff(xlims), ylims(2)-.15*diff(ylims), ['p = ' num2str(mdlVPreXPVCprepre.p, 3)], 'Color', fvncols(1,:), 'FontSize', 12)
+% text(xlims(2) - .9*diff(xlims), ylims(2)-.25*diff(ylims), ['R = ' num2str(mdlVPreXPVCpstpst.r, 3)], 'Color', fvncols(2,:), 'FontSize', 12)
+% text(xlims(2) - .9*diff(xlims), ylims(2)-.3*diff(ylims),  ['p = ' num2str(mdlVPreXPVCpstpst.p, 3)], 'Color', fvncols(2,:), 'FontSize', 12)
+% 
+% if saveFlag
+%     fsave(vcXpvcF,[sbase '_vCorrXPVC'])
+% end
 
 %% SPWR Data
 % rpDat: 2&4 = sig.; 1&3 = participation; 
@@ -1673,7 +1678,7 @@ end
 % [~,ps(i).swr_PPPre_trrr,~,stats(i).swr_PPPre_trrr] = ttest2(rpDat(trCells,1),rpDat(rrCells,1));
 % [~,ps(i).swr_PPPst_trrr,~,stats(i).swr_PPPst_trrr] = ttest2(rpDat(trCells,3),rpDat(rrCells,3));
 
-%% SPWR lme analysis
+%% SPWR lme analysis (use finalcohort_100826 subRwdShift_groupDat_phys_sub)
 
 swrVarNames = {'ripRate','epoch','grp','mouse'};
 [swrRat_FN_lme_table] = get_lmetable([rpRat(:,1); rpRat(:,4)],bvgrp,mID,swrVarNames);
@@ -1711,19 +1716,27 @@ end
 
 %% SPWR Correlations to behavior (inconclusive)
 
-[psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uPsv(:,1), rpRat(:,1), bvgrp, lnlcols);
-xlabel('F LDI'); ylabel('F P(SPW-R mod'); ylim([0 2]); xlim([0 1])
-% xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
+% [psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uPsv(:,1), rpRat(:,1), bvgrp, lnlcols);
+% xlabel('F LDI'); ylabel('F P(SPW-R mod'); ylim([0 2]); xlim([0 1])
+% % xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
+% 
+% [psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uPsv(:,2), rpRat(:,4), bvgrp, lnlcols);
+% xlabel('N LDI'); ylabel('N P(SPW-R mod'); ylim([0 2]); xlim([-0.7 0.7])
+% % xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
+% 
+% [psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uLapRwd(:,1), rpRat(:,1), bvgrp, lnlcols);
+% xlabel('F P(Rwd)'); ylabel('F P(SPW-R mod'); ylim([0 2]); xlim([0 1])
+% % xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
+% 
+% [psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uLapRwd(:,2), rpRat(:,4), bvgrp, lnlcols);
+% xlabel('N P(Rwd)'); ylabel('N P(SPW-R mod'); ylim([0 2]); xlim([0 1])
+% % xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
 
-[psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uPsv(:,2), rpRat(:,4), bvgrp, lnlcols);
-xlabel('N LDI'); ylabel('N P(SPW-R mod'); ylim([0 2]); xlim([-0.7 0.7])
-% xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
-
-[psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uLapRwd(:,1), rpRat(:,1), bvgrp, lnlcols);
+[psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(lapScore(:,1), rpRat(:,1), bvgrp, lnlcols);
 xlabel('F P(Rwd)'); ylabel('F P(SPW-R mod'); ylim([0 2]); xlim([0 1])
 % xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
 
-[psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(uLapRwd(:,2), rpRat(:,4), bvgrp, lnlcols);
+[psvXripPtp.mdl, psvXripPtp.fig] = plot_bhvXneur_corr(lapScore(:,2), rpRat(:,4), bvgrp, lnlcols);
 xlabel('N P(Rwd)'); ylabel('N P(SPW-R mod'); ylim([0 2]); xlim([0 1])
 % xlabel('F LDI'); ylabel('F SPWR Dur'); ylim([0 125]); xlim([0 1])
 
@@ -1768,54 +1781,55 @@ if saveFlag
 end
 
 %% Waterfall by sharp wave ripple peak
-binedges = -wlen:histoBnsz:wlen;
-nBins = length(binedges)-1;
-ca1RipPk = find(binedges == 0,1);
 
-% [swrBothPreSortPreFig,preMap,sortPre] = plot_unitWaterfall(rpMap(swrBothID,1:length(binedges)-1),binedges);
-[swrBothPreSortPreFig,preMap,sortPre] = plot_unitWaterfall(rpMapZ(swrBothID,1:length(binedges)-1),binedges,0,1,0,0);
-xticks([1,round(length(binedges)/2),nBins]); xticklabels(binedges([1,round(length(binedges)/2),length(binedges)]));
-plot([ca1RipPk ca1RipPk],[0 sum(swrBothID)],'r--','LineWidth',2)
-title('Familiar RZ, sort Familiar'); xlabel('Time to SWR peak (ms)')
-[swrBothPreSortPreHisto,pkMapPre] = plot_unitPkHisto(preMap,binedges); xlim([-wlen wlen])
-[~, ~, prePkBins] = pkChi2(pkMapPre,binedges);
-xlabel('Time to SWR peak (ms)')
-
-[swrBothPstSortPstFig,pstMap] = plot_unitWaterfall(rpMap(swrBothID,length(binedges):end),binedges);
-plot([ca1RipPk ca1RipPk],[0 sum(swrBothID)],'r--','LineWidth',2)
-title('Novel RZ, sort Novel'); xlabel('Time to SWR peak (ms)')
-[swrBothPstSortPstHisto,pkMapPst] = plot_unitPkHisto(pstMap,binedges); xlim([-wlen wlen])
-[~, ~, pstPkBins] = pkChi2(pkMapPst,binedges);
-xlabel('Time to SWR peak (ms)')
-
-% [swrBothPstSortPreFig,pstMap] = plot_unitWaterfall(rpMap(swrBothID,length(binedges):end),binedges,sortPre,1,0);
-[swrBothPstSortPreFig,pstMap] = plot_unitWaterfall(rpMapZ(swrBothID,length(binedges):end),binedges,sortPre,1,0,0);
-xticks([1,round(length(binedges)/2),nBins]); xticklabels(binedges([1,round(length(binedges)/2),length(binedges)]));
-plot([ca1RipPk ca1RipPk],[0 sum(swrBothID)],'r--','LineWidth',2)
-title('Novel RZ, sort Familiar'); xlabel('Time to SWR peak (ms)')
-
-% Plot overlay pre to post
-[~,ps.swr_PPPk_both,~,stats.swr_PPPk_both] = ttest(prePkBins,pstPkBins);
-swrBothPkDistroHisto = figure; hold on
-set(gcf,'units','normalized','position',[0.4 0.35 0.20 0.14])
-plot(binedges(1:end-1) + 0.5*diff(binedges(1:2)),sum(pkMapPre)./sum(pkMapPre,'all'),'Color',fvncols(1,:))
-plot(binedges(1:end-1) + 0.5*diff(binedges(1:2)),sum(pkMapPst)./sum(pkMapPst,'all'),'Color',fvncols(2,:))
-set(gca,'Position',[0.11 0.17 0.8 0.80]); xlim([-150 150])
-xticks([binedges(1), binedges(round(nBins/2)+1), binedges(nBins+1)]); 
-set(gca,'FontSize',12,'FontName','Arial')
-text2bar(swrBothPkDistroHisto,'',ps.swr_PPPk_both,0.9);
-
-swrCbar = plotColorbar(round([prctile(rpMapZ(swrBothID,length(binedges):end),1,'all'), prctile(rpMapZ(swrBothID,length(binedges):end),98,'all')],1),'parula');
-
-if saveFlag
-    fsave(swrBothPreSortPreFig,[sbase 'swr_both_pre_sortPre'])
-    fsave(swrBothPstSortPstFig,[sbase 'swr_both_pst_sortPst'])
-    fsave(swrBothPstSortPreFig,[sbase 'swr_both_pst_sortPre'])
-    fsave(swrBothPreSortPreHisto,[sbase 'swr_both_pre_distro'])
-    fsave(swrBothPstSortPstHisto,[sbase 'swr_both_pst_distro'])
-    fsave(swrBothPkDistroHisto,[sbase 'swr_both_prepst_distro'])
-    fsave(swrCbar,[sbase 'swr_Z_Cbar'])
-end
+% binedges = -wlen:histoBnsz:wlen;
+% nBins = length(binedges)-1;
+% ca1RipPk = find(binedges == 0,1);
+% 
+% % [swrBothPreSortPreFig,preMap,sortPre] = plot_unitWaterfall(rpMap(swrBothID,1:length(binedges)-1),binedges);
+% [swrBothPreSortPreFig,preMap,sortPre] = plot_unitWaterfall(rpMapZ(swrBothID,1:length(binedges)-1),binedges,0,1,0,0);
+% xticks([1,round(length(binedges)/2),nBins]); xticklabels(binedges([1,round(length(binedges)/2),length(binedges)]));
+% plot([ca1RipPk ca1RipPk],[0 sum(swrBothID)],'r--','LineWidth',2)
+% title('Familiar RZ, sort Familiar'); xlabel('Time to SWR peak (ms)')
+% [swrBothPreSortPreHisto,pkMapPre] = plot_unitPkHisto(preMap,binedges); xlim([-wlen wlen])
+% [~, ~, prePkBins] = pkChi2(pkMapPre,binedges);
+% xlabel('Time to SWR peak (ms)')
+% 
+% [swrBothPstSortPstFig,pstMap] = plot_unitWaterfall(rpMap(swrBothID,length(binedges):end),binedges);
+% plot([ca1RipPk ca1RipPk],[0 sum(swrBothID)],'r--','LineWidth',2)
+% title('Novel RZ, sort Novel'); xlabel('Time to SWR peak (ms)')
+% [swrBothPstSortPstHisto,pkMapPst] = plot_unitPkHisto(pstMap,binedges); xlim([-wlen wlen])
+% [~, ~, pstPkBins] = pkChi2(pkMapPst,binedges);
+% xlabel('Time to SWR peak (ms)')
+% 
+% % [swrBothPstSortPreFig,pstMap] = plot_unitWaterfall(rpMap(swrBothID,length(binedges):end),binedges,sortPre,1,0);
+% [swrBothPstSortPreFig,pstMap] = plot_unitWaterfall(rpMapZ(swrBothID,length(binedges):end),binedges,sortPre,1,0,0);
+% xticks([1,round(length(binedges)/2),nBins]); xticklabels(binedges([1,round(length(binedges)/2),length(binedges)]));
+% plot([ca1RipPk ca1RipPk],[0 sum(swrBothID)],'r--','LineWidth',2)
+% title('Novel RZ, sort Familiar'); xlabel('Time to SWR peak (ms)')
+% 
+% % Plot overlay pre to post
+% [~,ps.swr_PPPk_both,~,stats.swr_PPPk_both] = ttest(prePkBins,pstPkBins);
+% swrBothPkDistroHisto = figure; hold on
+% set(gcf,'units','normalized','position',[0.4 0.35 0.20 0.14])
+% plot(binedges(1:end-1) + 0.5*diff(binedges(1:2)),sum(pkMapPre)./sum(pkMapPre,'all'),'Color',fvncols(1,:))
+% plot(binedges(1:end-1) + 0.5*diff(binedges(1:2)),sum(pkMapPst)./sum(pkMapPst,'all'),'Color',fvncols(2,:))
+% set(gca,'Position',[0.11 0.17 0.8 0.80]); xlim([-150 150])
+% xticks([binedges(1), binedges(round(nBins/2)+1), binedges(nBins+1)]); 
+% set(gca,'FontSize',12,'FontName','Arial')
+% text2bar(swrBothPkDistroHisto,'',ps.swr_PPPk_both,0.9);
+% 
+% swrCbar = plotColorbar(round([prctile(rpMapZ(swrBothID,length(binedges):end),1,'all'), prctile(rpMapZ(swrBothID,length(binedges):end),98,'all')],1),'parula');
+% 
+% if saveFlag
+%     fsave(swrBothPreSortPreFig,[sbase 'swr_both_pre_sortPre'])
+%     fsave(swrBothPstSortPstFig,[sbase 'swr_both_pst_sortPst'])
+%     fsave(swrBothPstSortPreFig,[sbase 'swr_both_pst_sortPre'])
+%     fsave(swrBothPreSortPreHisto,[sbase 'swr_both_pre_distro'])
+%     fsave(swrBothPstSortPstHisto,[sbase 'swr_both_pst_distro'])
+%     fsave(swrBothPkDistroHisto,[sbase 'swr_both_prepst_distro'])
+%     fsave(swrCbar,[sbase 'swr_Z_Cbar'])
+% end
 
 %% Simple decoding analysis
 % dcDat P(err) density FxF, NxN, NxF Mean (abs(err)) FxF, NxN, NxF
@@ -2033,16 +2047,29 @@ text2bar(ldiXerrFxF, 'F Lap Decoding Error (m)', mdlFxF_nl.r, 0.4, 0.3, lnlcols(
 
 % Split by adapter group - NXN
 ldiXerrNxN = figure; hold on
-plot(pstLDI_ln, pstErr(grp == 1),'o','Color', lnlcols(1,:))
-plot(pstLDI_nl, pstErr(grp == 0),'o','Color', lnlcols(2,:))
+plot(pstLDI_ln, pstErr(grp == 1,1),'o','Color', lnlcols(1,:))
+plot(pstLDI_nl, pstErr(grp == 0,1),'o','Color', lnlcols(2,:))
 plot(pstLDI_ln([minindNxN_ln maxindNxN_ln]),mdlNxN_ln.ypred([minindNxN_ln maxindNxN_ln]),'Color',lnlcols(1,:));
 plot(pstLDI_nl([minindNxN_nl maxindNxN_nl]),mdlNxN_nl.ypred([minindNxN_nl maxindNxN_nl]),'Color',lnlcols(2,:));
 xlabel('Lap LDI'); ylim([0 1]); xlim([-1 1]);
 set(gca,'FontName','Arial','FontSize',16)
-text2bar(ldiXerrNxN, 'N Lap Decoding Error (m)', mdlNxN_ln.p, 0.7, 0.2, lnlcols(1,:));
-text2bar(ldiXerrNxN, 'N Lap Decoding Error (m)', mdlNxN_nl.p, 0.4, 0.2, lnlcols(2,:));
-text2bar(ldiXerrNxN, 'N Lap Decoding Error (m)', mdlNxN_ln.r, 0.7, 0.3, lnlcols(1,:));
-text2bar(ldiXerrNxN, 'N Lap Decoding Error (m)', mdlNxN_nl.r, 0.4, 0.3, lnlcols(2,:));
+text2bar(ldiXerrNxN, 'Lap Decoding Error (m)', mdlNxN_ln.p, 0.7, 0.2, lnlcols(1,:));
+text2bar(ldiXerrNxN, 'Lap Decoding Error (m)', mdlNxN_nl.p, 0.4, 0.2, lnlcols(2,:));
+text2bar(ldiXerrNxN, 'Lap Decoding Error (m)', mdlNxN_ln.r, 0.7, 0.3, lnlcols(1,:));
+text2bar(ldiXerrNxN, 'Lap Decoding Error (m)', mdlNxN_nl.r, 0.4, 0.3, lnlcols(2,:));
+
+% Split by adapter group - NXF
+ldiXerrNxF = figure; hold on
+plot(pstLDI_ln, pstErr(grp == 1,2),'o','Color', lnlcols(1,:))
+plot(pstLDI_nl, pstErr(grp == 0,2),'o','Color', lnlcols(2,:))
+plot(pstLDI_ln([minindNxN_ln maxindNxN_ln]),mdlNxF_ln.ypred([minindNxN_ln maxindNxN_ln]),'Color',lnlcols(1,:));
+plot(pstLDI_nl([minindNxN_nl maxindNxN_nl]),mdlNxF_nl.ypred([minindNxN_nl maxindNxN_nl]),'Color',lnlcols(2,:));
+xlabel('Lap LDI'); ylim([0 1]); xlim([-1 1]);
+set(gca,'FontName','Arial','FontSize',16)
+text2bar(ldiXerrNxF, 'Lap Decoding Error (m)', mdlNxF_ln.p, 0.7, 0.2, lnlcols(1,:));
+text2bar(ldiXerrNxF, 'Lap Decoding Error (m)', mdlNxF_nl.p, 0.4, 0.2, lnlcols(2,:));
+text2bar(ldiXerrNxF, 'Lap Decoding Error (m)', mdlNxF_ln.r, 0.7, 0.3, lnlcols(1,:));
+text2bar(ldiXerrNxF, 'Lap Decoding Error (m)', mdlNxF_nl.r, 0.4, 0.3, lnlcols(2,:));
 
 % % All mice together
 % mdlFxF = get_linfit(preLDI, preErr);
@@ -2071,37 +2098,38 @@ text2bar(ldiXerrNxN, 'N Lap Decoding Error (m)', mdlNxN_nl.r, 0.4, 0.3, lnlcols(
 % set(gca,'FontName','Arial','FontSize',16)
 % text2bar(ldiXerrNxF, 'Lap Decoding Error (m)', mdlNxF.p, 0.6, 0.1, 'c');
 
-% Compare Model R's Weak vs Strong
-[~,ps.bdc_tt_fxfR,~,stats.bdc_tt_fxfR] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).fxfR),vertcat(mdlStats(bvgrp(2).bvInd).fxfR));
-[~,ps.bdc_tt_nxnR,~,stats.bdc_tt_nxnR] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxnR),vertcat(mdlStats(bvgrp(2).bvInd).nxnR));
-[~,ps.bdc_tt_nxfR,~,stats.bdc_tt_nxfR] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxfR),vertcat(mdlStats(bvgrp(2).bvInd).nxfR));
-fxf_R_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).fxfR),vertcat(mdlStats(bvgrp(2).bvInd).fxfR),lnlcols);
-xticklabels({'Strong', 'Weak'}); ylim([0 1]); text2bar(fxf_R_F, 'Pearson R', ps.bdc_tt_fxfR);
-nxn_R_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxnR),vertcat(mdlStats(bvgrp(2).bvInd).nxnR),lnlcols);
-xticklabels({'Strong', 'Weak'}); ylim([0 1]); text2bar(nxn_R_F, 'Pearson R', ps.bdc_tt_nxnR);
-nxf_R_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxfR),vertcat(mdlStats(bvgrp(2).bvInd).nxfR),lnlcols);
-xticklabels({'Strong', 'Weak'}); ylim([0 1]); text2bar(nxf_R_F, 'Pearson R', ps.bdc_tt_nxfR);
-
-% Compare Model B's Weak vs Strong
-[~,ps.bdc_tt_fxfB,~,stats.bdc_tt_fxfB] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).fxfB),vertcat(mdlStats(bvgrp(2).bvInd).fxfB));
-[~,ps.bdc_tt_nxnB,~,stats.bdc_tt_nxnB] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxnB),vertcat(mdlStats(bvgrp(2).bvInd).nxnB));
-[~,ps.bdc_tt_nxfB,~,stats.bdc_tt_nxfB] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxfB),vertcat(mdlStats(bvgrp(2).bvInd).nxfB));
-fxf_B_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).fxfB),vertcat(mdlStats(bvgrp(2).bvInd).fxfB),lnlcols);
-xticklabels({'Strong', 'Weak'}); ylim([-.5 .5]); text2bar(fxf_B_F, 'Lin. Model Slope', ps.bdc_tt_fxfB);
-nxn_B_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxnB),vertcat(mdlStats(bvgrp(2).bvInd).nxnB),lnlcols);
-xticklabels({'Strong', 'Weak'}); ylim([-.5 .5]); text2bar(nxn_B_F, 'Lin. Model Slope', ps.bdc_tt_nxnB);
-nxf_B_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxfB),vertcat(mdlStats(bvgrp(2).bvInd).nxfB),lnlcols);
-xticklabels({'Strong', 'Weak'}); ylim([-.5 .5]); text2bar(nxf_B_F, 'Lin. Model Slope', ps.bdc_tt_nxfB);
+% % Compare Model R's Weak vs Strong
+% [~,ps.bdc_tt_fxfR,~,stats.bdc_tt_fxfR] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).fxfR),vertcat(mdlStats(bvgrp(2).bvInd).fxfR));
+% [~,ps.bdc_tt_nxnR,~,stats.bdc_tt_nxnR] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxnR),vertcat(mdlStats(bvgrp(2).bvInd).nxnR));
+% [~,ps.bdc_tt_nxfR,~,stats.bdc_tt_nxfR] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxfR),vertcat(mdlStats(bvgrp(2).bvInd).nxfR));
+% fxf_R_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).fxfR),vertcat(mdlStats(bvgrp(2).bvInd).fxfR),lnlcols);
+% xticklabels({'Strong', 'Weak'}); ylim([0 1]); text2bar(fxf_R_F, 'Pearson R', ps.bdc_tt_fxfR);
+% nxn_R_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxnR),vertcat(mdlStats(bvgrp(2).bvInd).nxnR),lnlcols);
+% xticklabels({'Strong', 'Weak'}); ylim([0 1]); text2bar(nxn_R_F, 'Pearson R', ps.bdc_tt_nxnR);
+% nxf_R_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxfR),vertcat(mdlStats(bvgrp(2).bvInd).nxfR),lnlcols);
+% xticklabels({'Strong', 'Weak'}); ylim([0 1]); text2bar(nxf_R_F, 'Pearson R', ps.bdc_tt_nxfR);
+% 
+% % Compare Model B's Weak vs Strong
+% [~,ps.bdc_tt_fxfB,~,stats.bdc_tt_fxfB] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).fxfB),vertcat(mdlStats(bvgrp(2).bvInd).fxfB));
+% [~,ps.bdc_tt_nxnB,~,stats.bdc_tt_nxnB] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxnB),vertcat(mdlStats(bvgrp(2).bvInd).nxnB));
+% [~,ps.bdc_tt_nxfB,~,stats.bdc_tt_nxfB] = ttest2(vertcat(mdlStats(bvgrp(1).bvInd).nxfB),vertcat(mdlStats(bvgrp(2).bvInd).nxfB));
+% fxf_B_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).fxfB),vertcat(mdlStats(bvgrp(2).bvInd).fxfB),lnlcols);
+% xticklabels({'Strong', 'Weak'}); ylim([-.5 .5]); text2bar(fxf_B_F, 'Lin. Model Slope', ps.bdc_tt_fxfB);
+% nxn_B_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxnB),vertcat(mdlStats(bvgrp(2).bvInd).nxnB),lnlcols);
+% xticklabels({'Strong', 'Weak'}); ylim([-.5 .5]); text2bar(nxn_B_F, 'Lin. Model Slope', ps.bdc_tt_nxnB);
+% nxf_B_F = plotBar2(vertcat(mdlStats(bvgrp(1).bvInd).nxfB),vertcat(mdlStats(bvgrp(2).bvInd).nxfB),lnlcols);
+% xticklabels({'Strong', 'Weak'}); ylim([-.5 .5]); text2bar(nxf_B_F, 'Lin. Model Slope', ps.bdc_tt_nxfB);
 
 if saveFlag
     fsave(ldiXerrFxF, [sbase 'decode_fxf_ldiXerr'],1,1)
-    fsave(ldiXerrNxN, [sbase 'decode_nxf_ldiXerr'],1,1)
-    fsave(fxf_R_F, [sbase 'decode_fxf_linfit_r_lnnl'],1,1)
-    fsave(nxn_R_F, [sbase 'decode_nxn_linfit_r_lnnl'],1,1)
-    fsave(nxf_R_F, [sbase 'decode_nxf_linfit_r_lnnl'],1,1)
-    fsave(fxf_B_F, [sbase 'decode_fxf_linfit_b_lnnl'],1,1)
-    fsave(nxn_B_F, [sbase 'decode_nxn_linfit_b_lnnl'],1,1)
-    fsave(nxf_B_F, [sbase 'decode_nxf_linfit_b_lnnl'],1,1)
+    fsave(ldiXerrNxN, [sbase 'decode_nxn_ldiXerr'],1,1)
+    fsave(ldiXerrNxF, [sbase 'decode_nxf_ldiXerr'],1,1)
+    % fsave(fxf_R_F, [sbase 'decode_fxf_linfit_r_lnnl'],1,1)
+    % fsave(nxn_R_F, [sbase 'decode_nxn_linfit_r_lnnl'],1,1)
+    % fsave(nxf_R_F, [sbase 'decode_nxf_linfit_r_lnnl'],1,1)
+    % fsave(fxf_B_F, [sbase 'decode_fxf_linfit_b_lnnl'],1,1)
+    % fsave(nxn_B_F, [sbase 'decode_nxn_linfit_b_lnnl'],1,1)
+    % fsave(nxf_B_F, [sbase 'decode_nxf_linfit_b_lnnl'],1,1)
 end
 
 %% Decoding error across laps
@@ -2111,13 +2139,16 @@ xsF = -50:-1;
 
 for i = 1:nMice
     if rgn == 1
-        lap_dc_fxf(i,xsN) = dcDat(i).ca1_fxf_lapPPost(xsN); % Account for non-valid first lap per session
+        lap_dc_fxf(i,xsN) = dcDat(i).ca1_fxf_lapPPost(xsN);
         lap_dc_nxn(i,xsN) = dcDat(i).ca1_nxn_lapPPost(xsN);
         lap_dc_nxf(i,xsN) = dcDat(i).ca1_nxf_lapPPost(xsN);
     elseif rgn == 2
-        lap_dc_fxf(i,xsN) = dcDat(i).sub_fxf_lapPPost(xsN); % Account for non-valid first lap per session
-        lap_dc_nxn(i,xsN) = dcDat(i).sub_nxn_lapPPost(xsN);
-        lap_dc_nxf(i,xsN) = dcDat(i).sub_nxf_lapPPost(xsN);
+        % lap_dc_fxf(i,xsN) = dcDat(i).sub_fxf_lapPPost(xsN);
+        % lap_dc_nxn(i,xsN) = dcDat(i).sub_nxn_lapPPost(xsN);
+        % lap_dc_nxf(i,xsN) = dcDat(i).sub_nxf_lapPPost(xsN);
+        lap_dc_fxf(i,xsN) = dcDat(i).sub_fxf_lapAbsErr(xsN);
+        lap_dc_nxn(i,xsN) = dcDat(i).sub_nxn_lapAbsErr(xsN);
+        lap_dc_nxf(i,xsN) = dcDat(i).sub_nxf_lapAbsErr(xsN);
     end
 end
 
@@ -2895,8 +2926,8 @@ set(gcf,'units','normalized','position',[0.4 0.35 0.2 0.2])
 fhandle = fixRatio(fhandle);
 % plot([realSub realSub],[0 1],'Color',rgncols(1,:))    % Lines
 % plot([realCA1 realCA1],[0 1],'Color',rgncols(2,:))
-plot(realSub,maxProp,'v','Color',rgncols(1,:))  % Triangles
-plot(realCA1,maxProp,'v','Color',rgncols(2,:))
+plot(realSub,maxProp,'v','Color',rgncols(2,:))  % Triangles
+plot(realCA1,maxProp,'v','Color',rgncols(1,:))
 % bar(bnctr,dsUnits,'FaceAlpha', 0.5,'FaceColor',[0.5 0.5 0.5])
 % bar(bnctr,dsUnits,'FaceColor',[0.5 0.5 0.5])
 plot(bnctr,dsUnits,'Color',[.5 .5 .5])
@@ -2905,6 +2936,7 @@ if ~isempty(dsSpike)
     % bar(bnctr,dsSpike,'FaceColor',[0.8 0.8 0.8])
     plot(bnctr,dsSpike,'Color',[.8 .8 .8])
 end
+ylim([0 0.75])
 legend('Sub','CA1','DS-units','DS-spike')
 set(gca,'FontSize',16,'FontName','Arial')
 end
