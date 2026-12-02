@@ -67,7 +67,13 @@ if plotflag
     % plot([0 nBins+1],[0 nUnits+1],'k--','LineWidth',2)
     colormap("parula")
     if cbarF
-        cbar = colorbar('Ticks',[0 1]); clim([0 1]);
+        if normDat > 0
+            cbar = colorbar('Ticks',[0 1]);
+            clim([0 1]);
+        else
+            % cbar = colorbar('Ticks',[0 max(frMapSort,[],'all')]);
+            cbar = colorbar;
+        end
         ylabel(cbar,'FR (Normalized)','FontSize',12,'Rotation',-90)
         set(cbar,'Position',[cbar.Position(1)+0.1, cbar.Position(2), 0.05, 0.25])
         ylabel('Unit');

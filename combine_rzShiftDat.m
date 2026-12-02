@@ -389,7 +389,7 @@ for i = ct:height(datT)
     catch
         try
             disp('Decoding in sub)')
-            [errLocsSub, errMeansSub] = decodeRZPlot(useSub,snameSub,rootFrst,rootLast,sessFrst,sessLast,frstHalf,lastHalf);
+            [errLocsSub, errMeansSub] = decodeRZPlot(useSub,snameSub,rootFrst,rootLast,sessFrst,sessLast,frstHalf,1);
         catch
             errLocsSub = nan(1,3); errMeansSub = nan(1,3);
             fxfSubShufErr = nan(2,1); fxfSubShufLoc = nan(2,1);

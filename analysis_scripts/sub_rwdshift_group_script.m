@@ -6,10 +6,10 @@
 % ========================================================================%
 throwError
 
-datT = import_xldat("D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\clean_final_cohort","dat_include_clean_RZShift.xlsx");
-groupSDir = 'D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\finalcohort_50lap';
+datT = import_xldat("D:\Kelton\analysis\clean_final_cohort","dat_include_clean_RZShift.xlsx");
+groupSDir = 'D:\Kelton\analysis\finalcohort_50lap';
 % groupSDir = 'D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\finalcohort_100826';
-hndT = import_xldat("D:\Data\Kelton\analyses\group_analyses\Subiculum_RZ_Shift\clean_final_cohort","data_curation.xlsx");
+hndT = import_xldat("D:\Kelton\analysis\clean_final_cohort","data_curation.xlsx");
 % datT = import_xldat("D:\Data\Kelton\analyses\group_analyses","dat_include.xlsx");
 cd(groupSDir)
 
@@ -1197,10 +1197,10 @@ for j = 1:nMice
                 alnMapN = circshift(tmpMapN, mBin - pstRZBin, 2);
 
                 % Gut check down sampling
-                % [~,tmpMap,tmpSort] = plot_unitWaterfall(alnMouseMap(i).preActive,binedges,0,1,0);
-                % plot_unitWaterfall(alnMapF,binedges,tmpSort,1,0);
-                % [~,tmpMap,tmpSort] = plot_unitWaterfall(alnMouseMap(i).pstActive,binedges,0,1,0);
-                % plot_unitWaterfall(alnMapN,binedges,tmpSort,1,0);
+                [~,tmpMap,tmpSort] = plot_unitWaterfall(alnMouseMap(i).preActive,binedges,0,1,0,0);
+                plot_unitWaterfall(alnMapF,binedges,tmpSort,1,0,0);
+                [~,tmpMap,tmpSort] = plot_unitWaterfall(alnMouseMap(i).pstActive,binedges,0,1,0,0);
+                plot_unitWaterfall(alnMapN,binedges,tmpSort,1,0,0);
 
                 normF = alnMapF ./ max(alnMapF,[],2);
                 normN = alnMapN ./ max(alnMapN,[],2);
@@ -1247,7 +1247,7 @@ if saveFlag
 end
 
 %% Bootstrap downsmapled units and spikes Decoders
-nshufs_dc  = 10;
+nshufs_dc  = 50;
 tau        = 0.5; 
 nCA1DC     = vertcat(mInds(bvgrp(1).bvInd).nCA1); % To match CA1 decoder downsample
 nCA1DC     = round(mean(nCA1DC(nCA1DC > 0)));
@@ -1266,17 +1266,22 @@ for j = 1:nMice
             load(epochfile.name)
             disp(['Starting bootstrap downsample decoding for ' rootFrst.name])
 
+            preRZBin = find(binpos > bvDat(j).rzPos(1),1);
+            pstRZBin = find(binpos > bvDat(j).rzPos(2),1);
+
             useUnits = recID(mInds(j).logisub & useCC,3);
             for i = 1:nshufs_dc
                 usePyrs = datasample(useUnits,nCA1DC,'Replace',false);
-                [~,useInds] = ismember(usePyrs,rootFrst.good);
-                [dsDCfxfU] = decodePosBayes(rootFrst,sessFrst,frstHalf.posfr(useInds,:),usePyrs,tau);
-                [dsDCnxnU] = decodePosBayes(rootLast,sessLast,lastHalf.posfr(useInds,:),usePyrs,tau);
-                [dsDCnxfU] = decodePosBayes(rootLast,sessLast,frstHalf.posfr(useInds,:),usePyrs,tau);
+                useInds = ismember(rootFrst.good,usePyrs);
+                [errLocsU, errMeansU] = decodeRZPlot(useInds,'tmp',rootFrst,rootLast,sessFrst,sessLast,frstHalf,0);
 
-                [errLocsU, errMeansU] = plot_bayesErrHisto(0:0.05:0.95,dsDCfxfU,dsDCnxnU,dsDCnxfU,0);
                 dsUntLocs = [dsUntLocs; errLocsU];
                 dsUntMeans = [dsUntMeans; errMeansU];
+
+                % Gut Check downsample
+                % tmpdat = dir('*_Subdecoders.mat'); load(tmpdat.name);
+                % [~, ~] = plot_bayesErrHisto(0:0.05:0.95,fxfDecode,nxnDecode,nxfDecode,1);
+
             end
 
             for i = 1:nshufs_dc
@@ -1285,11 +1290,12 @@ for j = 1:nMice
                 [tmpMapF,pkLocF] = get_rmap(dsRootF,sessFrst,useUnits);
                 [tmpMapN,pkLocN] = get_rmap(dsRootN,sessLast,useUnits);
 
-                [dsDCfxfS] = decodePosBayes(dsRootF,sessFrst,tmpMapF,useUnits,tau);
-                [dsDCnxnS] = decodePosBayes(dsRootN,sessLast,tmpMapN,useUnits,tau);
-                [dsDCnxfS] = decodePosBayes(dsRootN,sessLast,tmpMapF,useUnits,tau);
+                alnMapF = circshift(tmpMapF, mBin - preRZBin, 2);
+                alnMapN = circshift(tmpMapN, mBin - pstRZBin, 2);
 
-                [errLocsS, errMeansS] = plot_bayesErrHisto(0:0.05:0.95,dsDCfxfS,dsDCnxnS,dsDCnxfS,0);
+                useInds = ismember(rootFrst.good,useUnits);
+                [errLocsS, errMeansS] = decodeRZPlot(useInds,'tmp',dsRootF,dsRootN,sessFrst,sessLast,frstHalf,0);
+
                 dsSpkLocs = [dsSpkLocs; errLocsS];
                 dsSpkMeans = [dsSpkMeans; errMeansS];
             end
@@ -1301,7 +1307,7 @@ for j = 1:nMice
 end
 cd(groupSDir)
 
-save([sbase 'ds_dc3'],'dsSpkLocs','dsSpkMeans','dsUntLocs','dsUntMeans')
+save([sbase 'ds_dc13'],'dsSpkLocs','dsSpkMeans','dsUntLocs','dsUntMeans')
 
 %%
 load([sbase 'ds_dc'])
